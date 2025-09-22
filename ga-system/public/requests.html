@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GA System - Requests</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background-color: #2c3e50;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #34495e;
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .status-pending { color: #ffc107; }
+        .status-approved { color: #28a745; }
+        .status-rejected { color: #dc3545; }
+        .status-delivered { color: #17a2b8; }
+        .filter-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0">
+                <nav class="sidebar">
+                    <div class="p-3 text-center text-white">
+                        <h5>GA System</h5>
+                        <small id="userInfo"></small>
+                    </div>
+                    <ul class="nav flex-column" id="sidebarMenu">
+                        <!-- Menu akan diisi berdasarkan role -->
+                    </ul>
+                    <div class="p-3 mt-auto">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <div class="main-content p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Requests Management</h2>
+                        <div id="actionButtons">
+                            <!-- Buttons akan diisi berdasarkan role -->
+                        </div>
+                    </div>
+
+                    <!-- Filter Section -->
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="startDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="endDate">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Search Item</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="searchItem" placeholder="Search item..." list="itemSuggestions">
+                                    <datalist id="itemSuggestions">
+                                        <option value="Keyboard Wireless Logitech">
+                                        <option value="Kertas HVS A4 75 gr">
+                                        <option value="Spidol Merah">
+                                        <option value="Clear Holder">
+                                        <option value="Baterai Alkaline A3">
+                                        <option value="Kop Surat">
+                                        <option value="Cable HDMI 1,5 M Vention">
+                                        <option value="Post It Plastic">
+                                        <option value="Senter LED Rechargeable">
+                                        <option value="Tinta Printer Canon">
+                                        <option value="Mouse Wireless">
+                                        <option value="Stapler Besar">
+                                        <option value="Penggaris 30cm">
+                                        <option value="Amplop Putih">
+                                        <option value="Tipe-X">
+                                        <option value="Pulpen Pilot">
+                                        <option value="Marker Permanent">
+                                        <option value="Folder Plastik">
+                                        <option value="Lakban Bening">
+                                        <option value="Gunting Kertas">
+                                    </datalist>
+                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fas fa-list"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" style="max-height: 200px; overflow-y: auto;">
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Keyboard Wireless Logitech')">Keyboard Wireless Logitech</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Kertas HVS A4 75 gr')">Kertas HVS A4 75 gr</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Spidol Merah')">Spidol Merah</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Clear Holder')">Clear Holder</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Baterai Alkaline A3')">Baterai Alkaline A3</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Kop Surat')">Kop Surat</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Cable HDMI 1,5 M Vention')">Cable HDMI 1,5 M Vention</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Post It Plastic')">Post It Plastic</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Senter LED Rechargeable')">Senter LED Rechargeable</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Tinta Printer Canon')">Tinta Printer Canon</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Mouse Wireless')">Mouse Wireless</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Stapler Besar')">Stapler Besar</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Penggaris 30cm')">Penggaris 30cm</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Amplop Putih')">Amplop Putih</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Tipe-X')">Tipe-X</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Pulpen Pilot')">Pulpen Pilot</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Marker Permanent')">Marker Permanent</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Folder Plastik')">Folder Plastik</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Lakban Bening')">Lakban Bening</a></li>
+                                        <li><a class="dropdown-item" href="#" onclick="selectItem('Gunting Kertas')">Gunting Kertas</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Department</label>
+                                <select class="form-control" id="searchDepartment">
+                                    <option value="">All Departments</option>
+                                    <option value="HRGA Legal">HRGA Legal</option>
+                                    <option value="HSE">HSE</option>
+                                    <option value="FAT">FAT</option>
+                                    <option value="Production">Production</option>
+                                    <option value="QA/QC">QA/QC</option>
+                                    <option value="Purchasing">Purchasing</option>
+                                    <option value="PPIC">PPIC</option>
+                                    <option value="Warehouse">Warehouse</option>
+                                    <option value="EXIM">EXIM</option>
+                                    <option value="IT">IT</option>
+                                    <option value="Sales">Sales</option>
+                                    <option value="Maintenance">Maintenance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <button class="btn btn-primary me-2" onclick="filterRequests()">
+                                    <i class="fas fa-search"></i> Filter
+                                </button>
+                                <button class="btn btn-success me-2" onclick="exportToExcel()">
+                                    <i class="fas fa-file-excel"></i> Export to Excel
+                                </button>
+                                <button class="btn btn-secondary" onclick="clearFilters()">
+                                    <i class="fas fa-times"></i> Clear
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Requests Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-list"></i> Requests List</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr id="tableHeader">
+                                            <!-- Header akan diisi berdasarkan role -->
+                                        </tr>
+                                    </thead>
+                                    <tbody id="requestsTableBody">
+                                        <!-- Data akan diisi dari API -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Create/Edit Request -->
+    <div class="modal fade" id="requestModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Create Request</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="requestForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">Request Date</label>
+                                <input type="date" class="form-control" id="reqDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Item Name</label>
+                                <select class="form-control" id="itemName" required onchange="handleItemSelection()">
+                                    <option value="">-- Pilih Item --</option>
+                                    <option value="others">Others (Manual Input)</option>
+                                </select>
+                                <input type="text" class="form-control mt-2" id="itemNameManual" placeholder="Masukkan nama item manual" style="display: none;">
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Detail</label>
+                                <textarea class="form-control" id="itemDetail" rows="3" required readonly></textarea>
+                                <textarea class="form-control mt-2" id="itemDetailManual" rows="3" placeholder="Masukkan detail item manual" style="display: none;"></textarea>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Quantity</label>
+                                <input type="number" class="form-control" id="qty" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Unit</label>
+                                <input type="text" class="form-control" id="unit" required readonly>
+                                <input type="text" class="form-control mt-2" id="unitManual" placeholder="Masukkan unit manual" style="display: none;">
+                            </div>
+                        </div>
+                        <div id="adminFields" style="display: none;">
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-control" id="status">
+                                        <option value="pending">Pending</option>
+                                        <option value="approved">Approved</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Comment</label>
+                                    <textarea class="form-control" id="comment" rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="csFields" style="display: none;">
+                            <div class="row mt-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Delivery Date</label>
+                                    <input type="date" class="form-control" id="deliveryDate">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Sender (CS)</label>
+                                    <input type="text" class="form-control" id="sender">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveRequest()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CS Delivery Modal -->
+    <div class="modal fade" id="deliveryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Delivery Information</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="deliveryForm">
+                        <div class="mb-3">
+                            <label for="receiverName" class="form-label">Nama Penerima Barang</label>
+                            <input type="text" class="form-control" id="receiverName" required placeholder="Masukkan nama penerima">
+                        </div>
+                        <div class="mb-3">
+                            <label for="deliveryDateModal" class="form-label">Tanggal Pengiriman</label>
+                            <input type="date" class="form-control" id="deliveryDateModal" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="csName" class="form-label">Nama CS Pengirim</label>
+                            <input type="text" class="form-control" id="csName" required placeholder="Masukkan nama CS">
+                        </div>
+                        <div class="mb-3">
+                            <label for="deliveryNotes" class="form-label">Catatan Pengiriman (Opsional)</label>
+                            <textarea class="form-control" id="deliveryNotes" rows="3" placeholder="Tambahkan catatan jika diperlukan"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-success" onclick="saveDeliveryInfo()">
+                        <i class="fas fa-truck"></i> Update Pengiriman
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || !user.id) {
+            window.location.href = '/login';
+        }
+
+        document.getElementById('userInfo').textContent = `${user.full_name} (${user.role.toUpperCase()})`;
+
+        let currentRequestId = null;
+
+        // Initialize page
+        function initializePage() {
+            setupSidebar();
+            setupActionButtons();
+            setupTableHeader();
+            loadRequests();
+        }
+
+        // Setup sidebar
+        function setupSidebar() {
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            let menuItems = [];
+
+            if (user.role === 'admin') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard' },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests', active: true },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock' },
+                    { icon: 'fas fa-calendar', text: 'Calendar', href: '/calendar' },
+                    { icon: 'fas fa-users', text: 'Account Management', href: '/accounts' }
+                ];
+            } else if (user.role === 'cs') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard' },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests', active: true },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock' }
+                ];
+            } else if (user.role === 'user') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard' },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests', active: true }
+                ];
+            }
+
+            sidebarMenu.innerHTML = menuItems.map(item => `
+                <li class="nav-item">
+                    <a class="nav-link ${item.active ? 'active' : ''}" href="${item.href}">
+                        <i class="${item.icon}"></i> ${item.text}
+                    </a>
+                </li>
+            `).join('');
+        }
+
+        // Setup action buttons
+        function setupActionButtons() {
+            const actionButtons = document.getElementById('actionButtons');
+            
+            if (user.role === 'user') {
+                actionButtons.innerHTML = `
+                    <button class="btn btn-primary" onclick="openRequestModal()">
+                        <i class="fas fa-plus"></i> New Request
+                    </button>
+                `;
+            }
+        }
+
+        // Setup table header
+        function setupTableHeader() {
+            const tableHeader = document.getElementById('tableHeader');
+            let headers = [
+                'Req Date', 'Req ID', 'Item ID', 'Item Name', 'Detail', 
+                'Qty', 'Unit', 'Dept', 'PIC', 'Status', 'Comment', 'Delivery Date', 'Sender', 'Receiver'
+            ];
+
+            if (user.role === 'admin' || user.role === 'cs') {
+                headers.push('Actions');
+            }
+
+            tableHeader.innerHTML = headers.map(header => `<th>${header}</th>`).join('');
+        }
+
+        // Load requests
+        async function loadRequests() {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const response = await fetch('/api/requests', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        localStorage.removeItem('token');
+                        localStorage.removeItem('user');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    throw new Error('Failed to load requests');
+                }
+
+                const data = await response.json();
+                renderRequestsTable(data.data || []);
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                document.getElementById('requestsTableBody').innerHTML = `
+                    <tr><td colspan="100%" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Gagal memuat data requests
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Render requests table
+        function renderRequestsTable(requests) {
+            const tbody = document.getElementById('requestsTableBody');
+            
+            if (!requests.length) {
+                tbody.innerHTML = `
+                    <tr><td colspan="100%" class="text-center text-muted">
+                        <i class="fas fa-inbox"></i> No requests data
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = requests.map(req => {
+                let actionsHtml = '';
+                
+                if (user.role === 'admin') {
+                    if (req.status === 'pending') {
+                        actionsHtml = `
+                            <button class="btn btn-sm btn-success me-1" onclick="approveRequest('${req.id}')" title="Approve">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger me-1" onclick="rejectRequest('${req.id}')" title="Reject">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="btn btn-sm btn-primary" onclick="addComment('${req.id}')" title="Add Comment">
+                                <i class="fas fa-comment"></i>
+                            </button>
+                        `;
+                    } else {
+                        actionsHtml = `
+                            <button class="btn btn-sm btn-primary" onclick="addComment('${req.id}')" title="Add Comment">
+                                <i class="fas fa-comment"></i>
+                            </button>
+                        `;
+                    }
+                } else if ((user.role === 'cs' || user.role === 'admin') && req.status === 'approved') {
+                    actionsHtml = `
+                        <button class="btn btn-sm btn-info" onclick="updateDelivery('${req.id}')" title="Update Delivery">
+                            <i class="fas fa-truck"></i>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <tr>
+                        <td>${new Date(req.req_date).toLocaleDateString('en-US')}</td>
+                        <td>${req.id}</td>
+                        <td>${req.item_id || '-'}</td>
+                        <td>${req.item_name}</td>
+                        <td>${req.detail}</td>
+                        <td>${req.qty}</td>
+                        <td>${req.unit}</td>
+                        <td>${req.department}</td>
+                        <td>${req.pic}</td>
+                        <td><span class="status-${req.status}">${req.status.toUpperCase()}</span></td>
+                        <td>${req.comment || '-'}</td>
+                        <td>${req.delivery_date ? new Date(req.delivery_date).toLocaleDateString('en-US') : '-'}</td>
+                        <td>${req.sender || '-'}</td>
+                        <td>${req.receiver_name || '-'}</td>
+                        ${actionsHtml ? `<td>${actionsHtml}</td>` : ''}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Filter requests
+        async function filterRequests() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const searchItem = document.getElementById('searchItem').value;
+            const searchDepartment = document.getElementById('searchDepartment').value;
+
+            const params = new URLSearchParams();
+            if (startDate) params.append('start_date', startDate);
+            if (endDate) params.append('end_date', endDate);
+            if (searchItem) params.append('item', searchItem);
+            if (searchDepartment) params.append('department', searchDepartment);
+
+            try {
+                const response = await fetch(`/api/requests?${params.toString()}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Filter failed');
+
+                const data = await response.json();
+                renderRequestsTable(data.data);
+            } catch (error) {
+                console.error('Filter error:', error);
+                alert('Failed to filter data');
+            }
+        }
+
+        // Clear filters
+        function clearFilters() {
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('searchItem').value = '';
+            document.getElementById('searchDepartment').value = '';
+            loadRequests();
+        }
+
+        // Export to Excel
+        async function exportToExcel() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (!token) {
+                alert('Please login first');
+                return;
+            }
+
+            try {
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const searchItem = document.getElementById('searchItem').value;
+                const searchDepartment = document.getElementById('searchDepartment').value;
+                
+                let url = '/api/export/requests';
+                const params = [];
+                if (startDate) params.push(`startDate=${startDate}`);
+                if (endDate) params.push(`endDate=${endDate}`);
+                if (searchItem) params.push(`item=${encodeURIComponent(searchItem)}`);
+                if (searchDepartment) params.push(`department=${encodeURIComponent(searchDepartment)}`);
+                if (params.length > 0) {
+                    url += '?' + params.join('&');
+                }
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+
+                const blob = await response.blob();
+                const url2 = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateRange = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
+                const userPrefix = user.role === 'user' ? '_personal' : '';
+                a.href = url2;
+                a.download = `requests${userPrefix}${dateRange}_${new Date().toISOString().split('T')[0]}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url2);
+                document.body.removeChild(a);
+
+                alert('Requests data exported successfully!');
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Failed to export requests data: ' + error.message);
+            }
+        }
+
+        // Open request modal
+        function openRequestModal(requestId = null) {
+            currentRequestId = requestId;
+            const modal = new bootstrap.Modal(document.getElementById('requestModal'));
+            
+            if (requestId) {
+                document.getElementById('modalTitle').textContent = 'Edit Request';
+                // Load request data for editing
+            } else {
+                document.getElementById('modalTitle').textContent = 'New Request';
+                document.getElementById('requestForm').reset();
+                document.getElementById('reqDate').value = new Date().toISOString().split('T')[0];
+                
+                // Load items for dropdown when opening new request modal
+                loadItemsForDropdown();
+            }
+
+            // Show/hide fields based on role
+            if (user.role === 'admin') {
+                document.getElementById('adminFields').style.display = 'block';
+            } else if (user.role === 'cs') {
+                document.getElementById('csFields').style.display = 'block';
+            }
+
+            modal.show();
+        }
+
+        // Save request
+        async function saveRequest() {
+            const itemSelect = document.getElementById('itemName');
+            const selectedValue = itemSelect.value;
+            
+            let itemName, detail, unit;
+            
+            if (selectedValue === 'others') {
+                // Use manual input values
+                itemName = document.getElementById('itemNameManual').value;
+                detail = document.getElementById('itemDetailManual').value;
+                unit = document.getElementById('unitManual').value;
+            } else if (selectedValue === '') {
+                alert('Please select an item or choose Others for manual input');
+                return;
+            } else {
+                // Use selected item name and auto-filled values
+                const selectedOption = itemSelect.options[itemSelect.selectedIndex];
+                itemName = selectedOption.textContent.split(' (')[0]; // Remove item ID from display
+                detail = document.getElementById('itemDetail').value;
+                unit = document.getElementById('unit').value;
+            }
+            
+            // Validate required fields
+            if (!itemName || !detail || !unit) {
+                alert('Please fill in all required fields (Item Name, Detail, Unit)');
+                return;
+            }
+            
+            const qty = document.getElementById('qty').value;
+            if (!qty || qty <= 0) {
+                alert('Please enter a valid quantity');
+                return;
+            }
+            
+            const formData = {
+                req_date: document.getElementById('reqDate').value,
+                item_name: itemName,
+                detail: detail,
+                qty: parseInt(qty),
+                unit: unit
+            };
+
+            if (user.role === 'admin') {
+                formData.status = document.getElementById('status').value;
+                formData.comment = document.getElementById('comment').value;
+            }
+
+            if (user.role === 'cs') {
+                formData.delivery_date = document.getElementById('deliveryDate').value;
+                formData.sender = document.getElementById('sender').value;
+            }
+
+            console.log('Sending data:', formData); // Debug log
+
+            try {
+                const url = currentRequestId ? `/api/requests/${currentRequestId}` : '/api/requests';
+                const method = currentRequestId ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const responseData = await response.json();
+                console.log('Response:', responseData); // Debug log
+
+                if (!response.ok) {
+                    throw new Error(responseData.message || 'Save failed');
+                }
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('requestModal'));
+                modal.hide();
+                loadRequests();
+                alert('Request saved successfully');
+            } catch (error) {
+                console.error('Save error:', error);
+                alert('Failed to save request');
+            }
+        }
+
+        // Add comment function (Admin only)
+        async function addComment(requestId) {
+            const comment = prompt('Enter comment:');
+            if (!comment) return;
+
+            try {
+                const response = await fetch(`/api/requests/${requestId}/comment`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ comment })
+                });
+
+                if (!response.ok) throw new Error('Add comment failed');
+
+                loadRequests();
+                alert('Comment added successfully');
+            } catch (error) {
+                console.error('Add comment error:', error);
+                alert('Failed to add comment');
+            }
+        }
+
+        // Approve request (Admin only)
+        async function approveRequest(requestId) {
+            if (!confirm('Approve this request?')) return;
+
+            try {
+                const response = await fetch(`/api/requests/${requestId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 'approved' })
+                });
+
+                if (!response.ok) throw new Error('Approve failed');
+
+                loadRequests();
+                alert('Request approved successfully');
+            } catch (error) {
+                console.error('Approve error:', error);
+                alert('Failed to approve request');
+            }
+        }
+
+        // Reject request (Admin only)
+        async function rejectRequest(requestId) {
+            const comment = prompt('Reason for rejection:');
+            if (!comment) return;
+
+            try {
+                const response = await fetch(`/api/requests/${requestId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status: 'rejected', comment })
+                });
+
+                if (!response.ok) throw new Error('Reject failed');
+
+                loadRequests();
+                alert('Request rejected successfully');
+            } catch (error) {
+                console.error('Reject error:', error);
+                alert('Failed to reject request');
+            }
+        }
+
+        // Update delivery (CS only)
+        let currentDeliveryRequestId = null;
+        
+        function updateDelivery(requestId) {
+            currentDeliveryRequestId = requestId;
+            const modal = new bootstrap.Modal(document.getElementById('deliveryModal'));
+            
+            // Set default values
+            document.getElementById('deliveryDateModal').value = new Date().toISOString().split('T')[0];
+            document.getElementById('csName').value = user.full_name || '';
+            document.getElementById('receiverName').value = '';
+            document.getElementById('deliveryNotes').value = '';
+            
+            modal.show();
+        }
+        
+        async function saveDeliveryInfo() {
+            const receiverName = document.getElementById('receiverName').value;
+            const deliveryDate = document.getElementById('deliveryDateModal').value;
+            const csName = document.getElementById('csName').value;
+            const deliveryNotes = document.getElementById('deliveryNotes').value;
+            
+            if (!receiverName || !deliveryDate || !csName) {
+                alert('Harap isi semua field yang wajib!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/requests/${currentDeliveryRequestId}/delivery`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ 
+                        delivery_date: deliveryDate, 
+                        sender: csName,
+                        receiver_name: receiverName,
+                        delivery_notes: deliveryNotes,
+                        status: 'delivered'
+                    })
+                });
+
+                if (!response.ok) throw new Error('Update delivery failed');
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deliveryModal'));
+                modal.hide();
+                loadRequests();
+                alert('Informasi pengiriman berhasil diupdate!');
+            } catch (error) {
+                console.error('Update delivery error:', error);
+                alert('Gagal mengupdate informasi pengiriman');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Initialize page on load
+        document.addEventListener('DOMContentLoaded', initializePage);
+
+        // Load items for dropdown
+        let itemsData = [];
+        
+        async function loadItemsForDropdown() {
+            try {
+                const response = await fetch('/api/items', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    itemsData = data.data;
+                    populateItemDropdown();
+                }
+            } catch (error) {
+                console.error('Error loading items:', error);
+            }
+        }
+        
+        function populateItemDropdown() {
+            const itemSelect = document.getElementById('itemName');
+            
+            // Clear existing options except default ones
+            while (itemSelect.children.length > 2) {
+                itemSelect.removeChild(itemSelect.lastChild);
+            }
+            
+            // Add items to dropdown
+            itemsData.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.item_name} (${item.item_id})`;
+                option.setAttribute('data-detail', item.detail || '');
+                option.setAttribute('data-unit', item.unit || '');
+                itemSelect.appendChild(option);
+            });
+        }
+        
+        function handleItemSelection() {
+            const itemSelect = document.getElementById('itemName');
+            const selectedValue = itemSelect.value;
+            
+            // Get form elements
+            const itemNameManual = document.getElementById('itemNameManual');
+            const itemDetail = document.getElementById('itemDetail');
+            const itemDetailManual = document.getElementById('itemDetailManual');
+            const unit = document.getElementById('unit');
+            const unitManual = document.getElementById('unitManual');
+            
+            if (selectedValue === 'others') {
+                // Show manual input fields
+                itemNameManual.style.display = 'block';
+                itemDetailManual.style.display = 'block';
+                unitManual.style.display = 'block';
+                
+                // Hide and clear auto-filled fields
+                itemDetail.style.display = 'none';
+                unit.style.display = 'none';
+                itemDetail.value = '';
+                unit.value = '';
+                
+                // Make manual fields required
+                itemNameManual.required = true;
+                itemDetailManual.required = true;
+                unitManual.required = true;
+                itemDetail.required = false;
+                unit.required = false;
+            } else if (selectedValue === '') {
+                // Reset all fields
+                itemNameManual.style.display = 'none';
+                itemDetailManual.style.display = 'none';
+                unitManual.style.display = 'none';
+                itemDetail.style.display = 'block';
+                unit.style.display = 'block';
+                
+                itemDetail.value = '';
+                unit.value = '';
+                itemNameManual.value = '';
+                itemDetailManual.value = '';
+                unitManual.value = '';
+                
+                // Reset required attributes
+                itemNameManual.required = false;
+                itemDetailManual.required = false;
+                unitManual.required = false;
+                itemDetail.required = true;
+                unit.required = true;
+            } else {
+                // Auto-fill from selected item
+                const selectedOption = itemSelect.options[itemSelect.selectedIndex];
+                const detail = selectedOption.getAttribute('data-detail');
+                const unitValue = selectedOption.getAttribute('data-unit');
+                
+                // Show auto-filled fields
+                itemDetail.style.display = 'block';
+                unit.style.display = 'block';
+                itemNameManual.style.display = 'none';
+                itemDetailManual.style.display = 'none';
+                unitManual.style.display = 'none';
+                
+                // Fill the fields
+                itemDetail.value = detail;
+                unit.value = unitValue;
+                
+                // Clear manual fields
+                itemNameManual.value = '';
+                itemDetailManual.value = '';
+                unitManual.value = '';
+                
+                // Reset required attributes
+                itemNameManual.required = false;
+                itemDetailManual.required = false;
+                unitManual.required = false;
+                itemDetail.required = true;
+                unit.required = true;
+            }
+        }
+
+        // Function to select item from dropdown
+        function selectItem(itemName) {
+            document.getElementById('searchItem').value = itemName;
+        }
+    </script>
+</body>
+</html>

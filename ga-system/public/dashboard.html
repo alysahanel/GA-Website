@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GA System - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background-color: #2c3e50;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #34495e;
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        .calendar-widget {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .calendar-header h5 {
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+        }
+        .calendar-nav-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .calendar-nav-btn:hover {
+            background: #e9ecef;
+        }
+        .calendar-days-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .calendar-day-header {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #6c757d;
+            padding: 8px 0;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            text-align: center;
+        }
+        .calendar-day {
+            padding: 12px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .calendar-day:hover {
+            background-color: #f8f9fa;
+        }
+        .calendar-day.today {
+            background-color: #e74c3c;
+            color: white;
+            font-weight: bold;
+        }
+        .calendar-day.selected {
+            background-color: #3498db;
+            color: white;
+            border: 2px solid #2980b9;
+        }
+        .calendar-day.other-month {
+            color: #ced4da;
+        }
+        .calendar-month {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 20px 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .calendar-month:hover {
+            background-color: #f8f9fa;
+            transform: translateY(-2px);
+        }
+        .calendar-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .calendar-control-btn {
+            padding: 8px 16px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .calendar-control-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .calendar-control-btn:hover:not(.active) {
+            background: #f8f9fa;
+        }
+        .pending-requests-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+        .pending-requests-card h5 {
+            color: #007bff;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .pending-count {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #e74c3c;
+            line-height: 1;
+            margin: 15px 0;
+        }
+        .pending-requests-card p {
+            color: #6c757d;
+            font-weight: 500;
+            margin: 0;
+        }
+        .search-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+        .search-card h5 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .search-select {
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            background: white;
+            min-width: 120px;
+        }
+        .recent-requests-table {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+        .recent-requests-table h5 {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: #2c3e50;
+            background-color: #f8f9fa;
+            padding: 15px 12px;
+            font-size: 0.9rem;
+        }
+        .table td {
+            padding: 15px 12px;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #f1f3f4;
+        }
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        .status-pending {
+            background-color: #f39c12;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .status-approved {
+            background-color: #27ae60;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .status-delivered {
+            background-color: #3498db;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .logo-section {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #34495e;
+        }
+        .logo-section h4 {
+            margin: 0;
+            font-weight: bold;
+        }
+        .user-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0">
+                <nav class="sidebar">
+                    <div class="logo-section">
+                        <h4><i class="fas fa-industry"></i> NIPPON STEEL</h4>
+                        <div class="user-info mt-2" id="userInfo"></div>
+                    </div>
+                    <ul class="nav flex-column" id="sidebarMenu">
+                        <!-- Menu akan diisi berdasarkan role -->
+                    </ul>
+                    <div class="p-3 mt-auto">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <div class="main-content p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Dashboard</h2>
+                        <div class="d-flex align-items-center">
+                            <span class="text-muted me-3">
+                                <i class="fas fa-calendar"></i> <span id="currentDate"></span>
+                            </span>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-user"></i> <span id="headerUserName"></span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-user-cog"></i> Profile</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Content -->
+                    <div id="dashboardContent">
+                        <!-- Content akan diisi berdasarkan role -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check authentication - using mock data for demo
+        const token = localStorage.getItem('token') || 'demo-token';
+        const user = JSON.parse(localStorage.getItem('user') || '{"id": 1, "full_name": "System Administrator", "role": "admin", "username": "admin"}');
+
+        // Set current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('id-ID');
+        document.getElementById('userInfo').textContent = `${user.full_name} | ${user.role.toUpperCase()}`;
+        document.getElementById('headerUserName').textContent = user.full_name;
+
+        // Initialize dashboard based on role
+        function initializeDashboard() {
+            setupSidebar();
+            loadDashboardContent();
+        }
+
+        // Setup sidebar based on role
+        function setupSidebar() {
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            let menuItems = [];
+
+            if (user.role === 'admin') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard', active: true },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests' },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock' },
+                    { icon: 'fas fa-calendar', text: 'Calendar', href: '/calendar' },
+                    { icon: 'fas fa-users', text: 'Account Management', href: '/accounts' }
+                ];
+            } else if (user.role === 'cs') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard', active: true },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests' },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock' }
+                ];
+            } else if (user.role === 'user') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard', active: true },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests' }
+                ];
+            }
+
+            sidebarMenu.innerHTML = menuItems.map(item => `
+                <li class="nav-item">
+                    <a class="nav-link ${item.active ? 'active' : ''}" href="${item.href}">
+                        <i class="${item.icon}"></i> ${item.text}
+                    </a>
+                </li>
+            `).join('');
+        }
+
+        // Load dashboard content based on role
+        async function loadDashboardContent() {
+            try {
+                // Mock data aligned with requests page
+                const mockRequestsData = [
+                    {
+                        id: 'REQ-2024-001',
+                        user_name: 'Ahmad Rizki',
+                        department: 'IT Support',
+                        item_name: 'Keyboard Wireless Logitech',
+                        quantity: 2,
+                        unit: 'pcs',
+                        status: 'pending',
+                        request_date: '2024-12-18',
+                        priority: 'high',
+                        comments: 'Urgent replacement needed'
+                    },
+                    {
+                        id: 'REQ-2024-002',
+                        user_name: 'Sari Dewi',
+                        department: 'Finance',
+                        item_name: 'Kertas HVS A4 75 gr',
+                        quantity: 5,
+                        unit: 'rim',
+                        status: 'approved',
+                        request_date: '2024-12-18',
+                        priority: 'medium',
+                        comments: 'Monthly supply'
+                    },
+                    {
+                        id: 'REQ-2024-003',
+                        user_name: 'Budi Santoso',
+                        department: 'Marketing',
+                        item_name: 'Spidol Merah',
+                        quantity: 10,
+                        unit: 'pcs',
+                        status: 'delivered',
+                        request_date: '2024-12-17',
+                        priority: 'low',
+                        comments: 'For presentation materials'
+                    },
+                    {
+                        id: 'REQ-2024-004',
+                        user_name: 'Maya Putri',
+                        department: 'HR',
+                        item_name: 'Clear Holder',
+                        quantity: 25,
+                        unit: 'pcs',
+                        status: 'delivered',
+                        request_date: '2024-12-17',
+                        priority: 'medium',
+                        comments: 'Document filing'
+                    },
+                    {
+                        id: 'REQ-2024-005',
+                        user_name: 'Andi Wijaya',
+                        department: 'Operations',
+                        item_name: 'Baterai Alkaline A3',
+                        quantity: 8,
+                        unit: 'pcs',
+                        status: 'pending',
+                        request_date: '2024-12-16',
+                        priority: 'high',
+                        comments: 'Equipment maintenance'
+                    },
+                    {
+                        id: 'REQ-2024-006',
+                        user_name: 'Lisa Handayani',
+                        department: 'Legal',
+                        item_name: 'Kop Surat',
+                        quantity: 100,
+                        unit: 'lembar',
+                        status: 'approved',
+                        request_date: '2024-12-16',
+                        priority: 'medium',
+                        comments: 'Official correspondence'
+                    },
+                    {
+                        id: 'REQ-2024-007',
+                        user_name: 'Rudi Hermawan',
+                        department: 'IT Support',
+                        item_name: 'Cable HDMI 1,5 M Vention',
+                        quantity: 3,
+                        unit: 'pcs',
+                        status: 'approved',
+                        request_date: '2024-12-15',
+                        priority: 'high',
+                        comments: 'Meeting room setup'
+                    },
+                    {
+                        id: 'REQ-2024-008',
+                        user_name: 'Nina Sari',
+                        department: 'Admin',
+                        item_name: 'Post It Plastic',
+                        quantity: 15,
+                        unit: 'pack',
+                        status: 'delivered',
+                        request_date: '2024-12-15',
+                        priority: 'low',
+                        comments: 'Office supplies'
+                    }
+                ];
+
+                // Calculate stats from the data
+                const pendingRequests = mockRequestsData.filter(req => req.status === 'pending');
+                const recentRequests = mockRequestsData.slice(0, 6); // Get 6 most recent
+
+                const mockData = {
+                    pendingCount: pendingRequests.length,
+                    totalItems: 44, // Based on our item list
+                    totalUsers: 156,
+                    totalDepartments: 12,
+                    totalPendingRequests: pendingRequests.length,
+                    recentRequests: recentRequests
+                };
+                
+                renderDashboardContent(mockData);
+                
+                // Populate the recent requests table after rendering
+                renderRecentRequestsTable(mockData.recentRequests || []);
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('dashboardContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        Gagal memuat data dashboard
+                    </div>
+                `;
+            }
+        }
+
+        // Render dashboard content
+        function renderDashboardContent(stats) {
+            const dashboardContent = document.getElementById('dashboardContent');
+            
+            if (user.role === 'admin') {
+                dashboardContent.innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card calendar-widget">
+                                <div class="calendar-header">
+                                    <button class="calendar-nav-btn" onclick="previousMonth()">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <h5 id="calendarMonth">DEC 2025</h5>
+                                    <button class="calendar-nav-btn" onclick="nextMonth()">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div class="calendar-days-header">
+                                    <div class="calendar-day-header">MON</div>
+                                    <div class="calendar-day-header">TUE</div>
+                                    <div class="calendar-day-header">WED</div>
+                                    <div class="calendar-day-header">THU</div>
+                                    <div class="calendar-day-header">FRI</div>
+                                    <div class="calendar-day-header">SAT</div>
+                                    <div class="calendar-day-header">SUN</div>
+                                </div>
+                                <div class="calendar-grid" id="calendarGrid">
+                                    <!-- Calendar akan diisi dengan JavaScript -->
+                                </div>
+                                <div class="calendar-controls">
+                                    <button class="calendar-control-btn" onclick="setCalendarView('week')">WEEK</button>
+                                    <button class="calendar-control-btn active" onclick="setCalendarView('month')">MONTH</button>
+                                    <button class="calendar-control-btn" onclick="setCalendarView('year')">YEAR</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card search-card">
+                                <h5><i class="fas fa-search"></i> Search Item Stock</h5>
+                                <div class="search-simple">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="Cari item stock..." id="searchItemSimple">
+                                        <button class="btn btn-primary" onclick="searchItems()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="searchResults" class="mt-3"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card pending-requests-card">
+                                <h5 class="text-primary">You Have</h5>
+                                <div class="pending-count">${String(stats.totalPendingRequests || 1).padStart(3, '0')}</div>
+                                <p class="text-muted mb-0">Pending Requests</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card recent-requests-table">
+                                <h5>Recent Request</h5>
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>No Req</th>
+                                                <th>Date</th>
+                                                <th>Item & Qty</th>
+                                                <th>Status</th>
+                                                <th>Priority</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="recentRequestsTableBody">
+                                            <!-- Table content will be populated by JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (user.role === 'cs') {
+                dashboardContent.innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-truck fa-2x mb-2"></i>
+                                    <h3>${stats.totalPendingDelivery || 0}</h3>
+                                    <p>Total Pending Delivery</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-search"></i> Search Item Stock</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" placeholder="Cari item..." id="searchItem">
+                                        <button class="btn btn-primary" onclick="searchItems()">
+                                            <i class="fas fa-search"></i> Search
+                                        </button>
+                                    </div>
+                                    <div id="searchResults" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-calendar"></i> Calendar</h5>
+                                </div>
+                                <div class="card-body calendar-widget">
+                                    <div id="calendarWidget">Loading calendar...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-list"></i> Recent Requests</h5>
+                                </div>
+                                <div class="card-body recent-requests">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                         <tr>
+                                             <th>No Req</th>
+                                             <th>Date</th>
+                                             <th>Req Qty</th>
+                                             <th>Approval Status</th>
+                                             <th>Delivery Status</th>
+                                         </tr>
+                                     </thead>
+                                            <tbody id="recentRequestsTableBody">
+                                                <!-- Table content will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (user.role === 'user') {
+                dashboardContent.innerHTML = `
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card stat-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-clock fa-2x mb-2"></i>
+                                    <h3>${stats.totalPendingRequests || 0}</h3>
+                                    <p>Total Pending Requests</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-plus"></i> Quick Request</h5>
+                                </div>
+                                <div class="card-body">
+                                    <a href="/requests" class="btn btn-primary">
+                                        <i class="fas fa-plus"></i> Buat Request Baru
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-list"></i> Recent Requests</h5>
+                                </div>
+                                <div class="card-body recent-requests">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                         <tr>
+                                             <th>No Req</th>
+                                             <th>Date</th>
+                                             <th>Req Qty</th>
+                                             <th>Approval Status</th>
+                                             <th>Delivery Status</th>
+                                         </tr>
+                                     </thead>
+                                            <tbody id="recentRequestsTableBody">
+                                                <!-- Table content will be populated by JavaScript -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Load calendar for admin and CS
+            if (user.role === 'admin' || user.role === 'cs') {
+                loadCalendarWidget();
+            }
+            
+            // Initialize calendar for admin
+            if (user.role === 'admin') {
+                generateCalendar();
+            }
+        }
+
+        // Render recent requests table
+        function renderRecentRequestsTable(requests) {
+            const tbody = document.getElementById('recentRequestsTableBody');
+            if (!tbody) return;
+            
+            tbody.innerHTML = requests.map(req => `
+                <tr>
+                    <td>${req.id}</td>
+                    <td>${req.request_date}</td>
+                    <td>${req.quantity} ${req.item_name}</td>
+                    <td><span class="status-${req.status.toLowerCase()}">${req.status.charAt(0).toUpperCase() + req.status.slice(1)}</span></td>
+                    <td><span class="status-${req.priority.toLowerCase()}">${req.priority.charAt(0).toUpperCase() + req.priority.slice(1)}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Calendar functions
+        let currentMonth = 11; // December (0-based)
+        let currentYear = 2025;
+
+        function generateCalendar() {
+            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            
+            document.getElementById('calendarMonth').textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const startDate = new Date(firstDay);
+            
+            // Adjust to start from Monday
+            const dayOfWeek = firstDay.getDay();
+            const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            startDate.setDate(firstDay.getDate() - mondayOffset);
+            
+            const calendarGrid = document.getElementById('calendarGrid');
+            let calendarHTML = '';
+            
+            // Generate 6 weeks of calendar
+            for (let week = 0; week < 6; week++) {
+                for (let day = 0; day < 7; day++) {
+                    const currentDate = new Date(startDate);
+                    currentDate.setDate(startDate.getDate() + (week * 7) + day);
+                    
+                    const isCurrentMonth = currentDate.getMonth() === currentMonth;
+                    const isToday = currentDate.toDateString() === new Date().toDateString();
+                    
+                    let classes = 'calendar-day';
+                    if (!isCurrentMonth) classes += ' other-month';
+                    if (isToday) classes += ' today';
+                    
+                    calendarHTML += `<div class="${classes}">${currentDate.getDate()}</div>`;
+                }
+            }
+            
+            calendarGrid.innerHTML = calendarHTML;
+        }
+
+        function previousMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar();
+        }
+
+        // Calendar view management
+        let currentCalendarView = 'month';
+
+        function setCalendarView(view) {
+            currentCalendarView = view;
+            
+            // Update button states
+            document.querySelectorAll('.calendar-control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update calendar display based on view
+            switch(view) {
+                case 'week':
+                    generateWeekView();
+                    break;
+                case 'month':
+                    generateCalendar();
+                    break;
+                case 'year':
+                    generateYearView();
+                    break;
+            }
+        }
+
+        function generateWeekView() {
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            const day = today.getDay();
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1); // Adjust for Monday start
+            startOfWeek.setDate(diff);
+            
+            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            document.getElementById('calendarMonth').textContent = `WEEK OF ${monthNames[startOfWeek.getMonth()]} ${startOfWeek.getFullYear()}`;
+            
+            const calendarGrid = document.getElementById('calendarGrid');
+            let calendarHTML = '';
+            
+            for (let i = 0; i < 7; i++) {
+                const currentDate = new Date(startOfWeek);
+                currentDate.setDate(startOfWeek.getDate() + i);
+                
+                const isToday = currentDate.toDateString() === today.toDateString();
+                let classes = 'calendar-day';
+                if (isToday) classes += ' today selected';
+                
+                calendarHTML += `<div class="${classes}">${currentDate.getDate()}</div>`;
+            }
+            
+            calendarGrid.innerHTML = calendarHTML;
+        }
+
+        function generateYearView() {
+            const monthNames = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            document.getElementById('calendarMonth').textContent = `${currentYear}`;
+            
+            const calendarGrid = document.getElementById('calendarGrid');
+            let calendarHTML = '';
+            
+            for (let i = 0; i < 12; i++) {
+                const isCurrentMonth = i === new Date().getMonth() && currentYear === new Date().getFullYear();
+                let classes = 'calendar-day calendar-month';
+                if (isCurrentMonth) classes += ' today selected';
+                
+                calendarHTML += `<div class="${classes}" onclick="selectMonth(${i})">${monthNames[i]}</div>`;
+            }
+            
+            calendarGrid.innerHTML = calendarHTML;
+        }
+
+        function selectMonth(monthIndex) {
+            currentMonth = monthIndex;
+            setCalendarView('month');
+        }
+            
+        // Get status color
+        function getStatusColor(status) {
+            switch(status) {
+                case 'pending': return 'warning';
+                case 'approved': return 'success';
+                case 'rejected': return 'danger';
+                case 'delivered': return 'info';
+                default: return 'secondary';
+            }
+        }
+
+        // Search items
+        // Mock item data based on provided list
+        const mockItems = [
+            { item_name: 'Kertas HVS A4 75 gr', detail: 'Kertas putih standar', stock: 250, unit: 'rim' },
+            { item_name: 'Baterai Alkaline A3', detail: 'Baterai alkaline ukuran A3', stock: 48, unit: 'pcs' },
+            { item_name: 'PP Pocket Bambi', detail: 'Plastik pocket transparan', stock: 120, unit: 'pcs' },
+            { item_name: 'Kertas HVS A3', detail: 'Kertas putih ukuran A3', stock: 85, unit: 'rim' },
+            { item_name: 'Tatakan Mouse', detail: 'Mouse pad standar', stock: 35, unit: 'pcs' },
+            { item_name: 'Container Box', detail: 'Kotak penyimpanan plastik', stock: 28, unit: 'pcs' },
+            { item_name: 'Lakban Bening Besar', detail: 'Lakban transparan ukuran besar', stock: 45, unit: 'roll' },
+            { item_name: 'Keyboard Wireless Logitech', detail: 'Keyboard bluetooth Logitech', stock: 12, unit: 'pcs' },
+            { item_name: 'Mouse Wireless Logitech M240', detail: 'Mouse bluetooth Logitech M240', stock: 18, unit: 'pcs' },
+            { item_name: 'Post It Plastic', detail: 'Sticky notes plastik', stock: 95, unit: 'pack' },
+            { item_name: 'Tinta Isi Ulang Trodat 7081 Blue', detail: 'Tinta biru untuk stempel', stock: 24, unit: 'botol' },
+            { item_name: 'Paper Clips No.2', detail: 'Klip kertas ukuran 2', stock: 180, unit: 'box' },
+            { item_name: 'Binder Clip No.105', detail: 'Penjepit kertas binder', stock: 75, unit: 'box' },
+            { item_name: 'Tinta Stample Permanent Nobu Ink Biru', detail: 'Tinta stempel permanen biru', stock: 32, unit: 'botol' },
+            { item_name: 'Spidol Merah', detail: 'Spidol warna merah', stock: 68, unit: 'pcs' },
+            { item_name: 'Kenko Pulpen Retrocable Gel Pen', detail: 'Pulpen gel retractable', stock: 145, unit: 'pcs' },
+            { item_name: 'Pencabut Stapler', detail: 'Alat pencabut staples', stock: 22, unit: 'pcs' },
+            { item_name: 'Tempat Pensil Clip Meja', detail: 'Tempat pensil dengan klip meja', stock: 38, unit: 'pcs' },
+            { item_name: 'Cable HDMI 1,5 M Vention', detail: 'Kabel HDMI 1.5 meter Vention', stock: 15, unit: 'pcs' },
+            { item_name: 'Clear Holder', detail: 'Map plastik transparan', stock: 200, unit: 'pcs' },
+            { item_name: 'Kop Surat', detail: 'Kertas berkop surat perusahaan', stock: 500, unit: 'lembar' },
+            { item_name: 'Glue Stick Kenko 25 gr', detail: 'Lem batang Kenko 25 gram', stock: 42, unit: 'pcs' },
+            { item_name: 'Double Tape Foam 3mm - 18mm', detail: 'Double tape foam tebal', stock: 28, unit: 'roll' },
+            { item_name: 'Papan Ujian Model Kayu', detail: 'Papan ujian/jalan kayu', stock: 8, unit: 'pcs' },
+            { item_name: 'Kalung Name Tag', detail: 'Tali kalung untuk name tag', stock: 65, unit: 'pcs' },
+            { item_name: 'Kertas Concorde A4 90 gr', detail: 'Kertas premium A4 90 gram', stock: 120, unit: 'rim' },
+            { item_name: 'Bambi A4', detail: 'Map bambi ukuran A4', stock: 85, unit: 'pcs' },
+            { item_name: 'Bambi F4', detail: 'Map bambi ukuran F4', stock: 72, unit: 'pcs' },
+            { item_name: 'Roll Kabel Gulung', detail: 'Gulungan kabel listrik', stock: 18, unit: 'pcs' },
+            { item_name: 'Acco Paper Fastener JENIA Putih', detail: 'Pengikat kertas plastik putih', stock: 95, unit: 'box' },
+            { item_name: 'Joyko Stamp All Color', detail: 'Tinta stempel warna-warni', stock: 35, unit: 'set' },
+            { item_name: 'Staples Tembak Banner', detail: 'Staples untuk tembak banner', stock: 48, unit: 'box' },
+            { item_name: 'Map Coklat A4', detail: 'Map warna coklat ukuran A4', stock: 125, unit: 'pcs' },
+            { item_name: 'Card Case A4', detail: 'Tempat kartu ukuran A4', stock: 32, unit: 'pcs' },
+            { item_name: 'Punch Blade Heavy Duty HDP 260 N', detail: 'Mata pisau punch 2 lubang', stock: 8, unit: 'pcs' },
+            { item_name: 'Isi Staples Tembak 13/4-6-8 Joyko', detail: 'Isi staples tembak Joyko', stock: 85, unit: 'box' },
+            { item_name: 'Pixma Canon 790 C', detail: 'Cartridge Canon Pixma 790 Cyan', stock: 12, unit: 'pcs' },
+            { item_name: 'Papan Jalan', detail: 'Papan penunjuk jalan', stock: 6, unit: 'pcs' },
+            { item_name: 'Lakban Anti Slip Tonata 5cm x 5m', detail: 'Lakban anti slip 5cm x 5 meter', stock: 25, unit: 'roll' },
+            { item_name: 'Lakban Vynil Lantai Kuning Hitam 33m', detail: 'Lakban vynil kuning hitam 33 meter', stock: 15, unit: 'roll' },
+            { item_name: 'Police Line Safety', detail: 'Garis polisi untuk keamanan', stock: 22, unit: 'roll' },
+            { item_name: 'Type C to RJ45 Adapter', detail: 'Adapter USB-C ke RJ45', stock: 18, unit: 'pcs' },
+            { item_name: 'Paket Alat Lem Tembak Glue Gun Joyko 60W', detail: 'Glue gun 60 watt lengkap', stock: 8, unit: 'set' },
+            { item_name: 'Joyko Tape Cutter TD-3', detail: 'Pemotong lakban Joyko TD-3', stock: 15, unit: 'pcs' }
+        ];
+
+        async function searchItems() {
+            const searchTerm = document.getElementById('searchItemSimple')?.value || document.getElementById('searchItem')?.value;
+            if (!searchTerm) return;
+
+            try {
+                // Filter mock items based on search term
+                const filteredItems = mockItems.filter(item => 
+                    item.item_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    item.detail.toLowerCase().includes(searchTerm.toLowerCase())
+                );
+                
+                const resultsDiv = document.getElementById('searchResults');
+                
+                if (filteredItems.length === 0) {
+                    resultsDiv.innerHTML = '<p class="text-muted">Tidak ada item ditemukan</p>';
+                } else {
+                    resultsDiv.innerHTML = filteredItems.slice(0, 5).map(item => `
+                        <div class="border-bottom pb-2 mb-2">
+                            <strong>${item.item_name}</strong>
+                            <div class="text-muted small">
+                                ${item.detail} - Stock: ${item.stock} ${item.unit}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                document.getElementById('searchResults').innerHTML = 
+                    '<div class="alert alert-danger">Gagal mencari item</div>';
+            }
+        }
+
+        // Load calendar widget
+        async function loadCalendarWidget() {
+            try {
+                // Use empty events array to show no events
+                const mockEvents = [];
+                
+                const calendarDiv = document.getElementById('calendarWidget');
+                
+                if (!calendarDiv) {
+                    console.log('Calendar widget element not found');
+                    return;
+                }
+                
+                if (mockEvents.length === 0) {
+                    calendarDiv.innerHTML = '<p class="text-muted">Tidak ada event hari ini</p>';
+                } else {
+                    calendarDiv.innerHTML = mockEvents.map(event => `
+                        <div class="border-bottom pb-2 mb-2">
+                            <strong>${event.title}</strong>
+                            <div class="text-muted small">
+                                ${event.event_time} - ${event.description || ''}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Calendar error:', error);
+                const calendarDiv = document.getElementById('calendarWidget');
+                if (calendarDiv) {
+                    calendarDiv.innerHTML = '<div class="alert alert-danger">Gagal memuat calendar</div>';
+                }
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Initialize dashboard on page load
+        document.addEventListener('DOMContentLoaded', initializeDashboard);
+    </script>
+</body>
+</html>

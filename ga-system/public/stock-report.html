@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GA System - Stock Process Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background-color: #2c3e50;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #34495e;
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .report-table {
+            font-size: 0.9rem;
+        }
+        .report-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            border-top: none;
+        }
+        .report-table td {
+            vertical-align: middle;
+        }
+        .filter-section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .btn-export {
+            background-color: #27ae60;
+            border-color: #27ae60;
+        }
+        .btn-export:hover {
+            background-color: #219a52;
+            border-color: #219a52;
+        }
+        .status-requested {
+            background-color: #ffeaa7;
+            color: #2d3436;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .status-approved {
+            background-color: #55a3ff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .status-delivered {
+            background-color: #00b894;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        .status-pending {
+            background-color: #fdcb6e;
+            color: #2d3436;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-md-block sidebar">
+                <div class="position-sticky pt-3">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-building text-white" style="font-size: 2rem;"></i>
+                        <h5 class="text-white mt-2">NIPPON STEEL</h5>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="dashboard.html">
+                                <i class="fas fa-tachometer-alt me-2"></i>
+                                Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="requests.html">
+                                <i class="fas fa-clipboard-list me-2"></i>
+                                Requests
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="stock.html">
+                                <i class="fas fa-boxes me-2"></i>
+                                Stock
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="stock-report.html">
+                                <i class="fas fa-chart-bar me-2"></i>
+                                Stock Process Report
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="calendar.html">
+                                <i class="fas fa-calendar me-2"></i>
+                                Calendar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="accounts.html" id="accountsLink" style="display: none;">
+                                <i class="fas fa-users me-2"></i>
+                                Account Management
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-10 ms-sm-auto main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Stock Process Report</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="logout()">
+                                <i class="fas fa-sign-out-alt me-1"></i>
+                                Logout
+                            </button>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user me-1"></i>
+                                <span id="userInfo">Admin | Teddy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="startDate" class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="startDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="endDate" class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="endDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="statusFilter" class="form-label">Status</label>
+                            <select class="form-select" id="statusFilter">
+                                <option value="">All Status</option>
+                                <option value="Requested">Requested</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="itemFilter" class="form-label">Item</label>
+                            <select class="form-select" id="itemFilter">
+                                <option value="">All Items</option>
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="departmentFilter" class="form-label">Department</label>
+                            <select class="form-select" id="departmentFilter">
+                                <option value="">All Departments</option>
+                                <option value="HRGA Legal">HRGA Legal</option>
+                                <option value="WH (Warehouse)">WH (Warehouse)</option>
+                                <option value="IT & Sales">IT & Sales</option>
+                                <option value="FAT (Finance Accounting Tax)">FAT (Finance Accounting Tax)</option>
+                                <option value="Production">Production</option>
+                                <option value="PPIC Warehouse EXIM (Export Import)">PPIC Warehouse EXIM</option>
+                                <option value="Maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-primary me-2" onclick="getReport()">
+                                <i class="fas fa-search me-1"></i>
+                                Get Report
+                            </button>
+                            <button class="btn btn-export text-white" onclick="exportToXLS()">
+                                <i class="fas fa-file-excel me-1"></i>
+                                Export to XLS
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <button class="btn btn-info btn-sm" onclick="showReportStats()">
+                                <i class="fas fa-chart-pie me-1"></i>
+                                Show Statistics
+                            </button>
+                        </div>
+                        <div class="col-md-9 text-end">
+                            <small class="text-muted">Total Records: <span id="totalRecords">0</span></small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Report Table -->
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped report-table" id="reportTable">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction Date</th>
+                                        <th>Item ID</th>
+                                        <th>Item Name</th>
+                                        <th>Initial</th>
+                                        <th>Qty</th>
+                                        <th>Unit</th>
+                                        <th>Process</th>
+                                        <th>Process Date</th>
+                                        <th>Dept</th>
+                                        <th>PIC</th>
+                                        <th>Req Dept</th>
+                                        <th>Receiver</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTableBody">
+                                    <!-- Data will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/stock-data.js"></script>
+    <script>
+        // Store report data
+        let reportData = [];
+
+        // Check authentication and user role
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+
+            // Check if user is admin or cs
+            if (!['admin', 'cs'].includes(user.role)) {
+                alert('Access denied. Only admin and CS can view stock reports.');
+                window.location.href = '/dashboard';
+                return;
+            }
+
+            // Update user info display
+            if (user.role && user.full_name) {
+                const roleDisplay = user.role === 'admin' ? 'Admin' : 
+                                  user.role === 'cs' ? 'GA_CS' : 'User';
+                document.getElementById('userInfo').textContent = `${roleDisplay} | ${user.full_name}`;
+            }
+
+            // Show account management link for admin
+            if (user.role === 'admin') {
+                document.getElementById('accountsLink').style.display = 'block';
+            }
+
+            // Load initial report data
+            loadStockReport();
+        }
+
+        // Load stock report from API
+        async function loadStockReport() {
+            const token = localStorage.getItem('token');
+            
+            try {
+                const response = await fetch('/api/stock/report', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load stock report');
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    reportData = result.data || [];
+                    loadReportData(reportData);
+                } else {
+                    throw new Error(result.message || 'Failed to load stock report');
+                }
+            } catch (error) {
+                console.error('Error loading stock report:', error);
+                document.getElementById('reportTableBody').innerHTML = `
+                    <tr><td colspan="12" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load stock report: ${error.message}
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Load report data
+        function loadReportData(data = reportData) {
+            const tbody = document.getElementById('reportTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const statusClass = item.process.toLowerCase().replace(' ', '-');
+                const statusBadge = `<span class="status-${statusClass}">${item.process}</span>`;
+                
+                row.innerHTML = `
+                    <td>${item.transactionDate}</td>
+                    <td>${item.itemId}</td>
+                    <td>${item.itemName}</td>
+                    <td>${item.initial}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.unit}</td>
+                    <td>${statusBadge}</td>
+                    <td>${item.processDate}</td>
+                    <td>${item.dept}</td>
+                    <td>${item.pic}</td>
+                    <td>${item.reqDept}</td>
+                    <td>${item.receiver}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Get report with filters
+        async function getReport() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const itemFilter = document.getElementById('itemFilter').value;
+            const departmentFilter = document.getElementById('departmentFilter').value;
+
+            const token = localStorage.getItem('token');
+            
+            try {
+                // Build query parameters
+                const params = new URLSearchParams();
+                if (startDate) params.append('startDate', startDate);
+                if (endDate) params.append('endDate', endDate);
+                if (statusFilter) params.append('status', statusFilter);
+                if (itemFilter) params.append('itemId', itemFilter);
+                if (departmentFilter) params.append('department', departmentFilter);
+
+                const response = await fetch(`/api/stock/report?${params.toString()}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to get filtered report');
+                }
+
+                const result = await response.json();
+                if (result.success) {
+                    reportData = result.data || [];
+                    loadReportData(reportData);
+                    updateTotalRecords(reportData.length);
+                } else {
+                    throw new Error(result.message || 'Failed to get filtered report');
+                }
+            } catch (error) {
+                console.error('Error getting filtered report:', error);
+                document.getElementById('reportTableBody').innerHTML = `
+                    <tr><td colspan="12" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load filtered report: ${error.message}
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Update total records display
+        function updateTotalRecords(count) {
+            document.getElementById('totalRecords').textContent = count;
+        }
+
+        // Show report statistics
+        function showReportStats() {
+            const currentData = getCurrentFilteredData();
+            
+            // Calculate statistics
+            const stats = {
+                totalTransactions: currentData.length,
+                statusBreakdown: {},
+                departmentBreakdown: {},
+                topItems: {}
+            };
+
+            // Calculate status breakdown
+            currentData.forEach(item => {
+                stats.statusBreakdown[item.process] = (stats.statusBreakdown[item.process] || 0) + 1;
+                stats.departmentBreakdown[item.dept] = (stats.departmentBreakdown[item.dept] || 0) + 1;
+                stats.topItems[item.itemName] = (stats.topItems[item.itemName] || 0) + parseInt(item.qty);
+            });
+
+            // Show statistics modal or alert
+            let statsMessage = `Report Statistics:\n\n`;
+            statsMessage += `Total Transactions: ${stats.totalTransactions}\n\n`;
+            
+            statsMessage += `Status Breakdown:\n`;
+            Object.entries(stats.statusBreakdown).forEach(([status, count]) => {
+                statsMessage += `- ${status}: ${count}\n`;
+            });
+            
+            statsMessage += `\nDepartment Activity:\n`;
+            Object.entries(stats.departmentBreakdown).forEach(([dept, count]) => {
+                statsMessage += `- ${dept}: ${count}\n`;
+            });
+
+            alert(statsMessage);
+        }
+
+        // Get currently filtered data
+        function getCurrentFilteredData() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+            const itemFilter = document.getElementById('itemFilter').value;
+            const departmentFilter = document.getElementById('departmentFilter').value;
+
+            let filteredData = [...reportData];
+
+            if (startDate) {
+                filteredData = filteredData.filter(item => item.transactionDate >= startDate);
+            }
+            if (endDate) {
+                filteredData = filteredData.filter(item => item.transactionDate <= endDate);
+            }
+            if (statusFilter) {
+                filteredData = filteredData.filter(item => item.process === statusFilter);
+            }
+            if (itemFilter) {
+                filteredData = filteredData.filter(item => item.itemId === itemFilter);
+            }
+            if (departmentFilter) {
+                filteredData = filteredData.filter(item => item.dept === departmentFilter);
+            }
+
+            return filteredData;
+        }
+
+        // Populate item filter dropdown
+        function populateItemFilter() {
+            const itemFilter = document.getElementById('itemFilter');
+            const uniqueItems = [...new Set(reportData.map(item => ({ id: item.itemId, name: item.itemName })))];
+            
+            uniqueItems.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.id} - ${item.name}`;
+                itemFilter.appendChild(option);
+            });
+        }
+
+        // Export to Excel
+        async function exportToXLS() {
+            const token = localStorage.getItem('token');
+            
+            try {
+                // Get current filter parameters
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const statusFilter = document.getElementById('statusFilter').value;
+                const itemFilter = document.getElementById('itemFilter').value;
+                const departmentFilter = document.getElementById('departmentFilter').value;
+
+                // Build query parameters
+                const params = new URLSearchParams();
+                if (startDate) params.append('startDate', startDate);
+                if (endDate) params.append('endDate', endDate);
+                if (statusFilter) params.append('status', statusFilter);
+                if (itemFilter) params.append('itemId', itemFilter);
+                if (departmentFilter) params.append('department', departmentFilter);
+
+                const response = await fetch(`/api/export/stock-report?${params.toString()}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('user');
+                    window.location.href = '/login';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to export stock report');
+                }
+
+                // Create download link
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `stock-report-${new Date().toISOString().split('T')[0]}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                alert('Stock report exported successfully!');
+            } catch (error) {
+                console.error('Error exporting stock report:', error);
+                alert('Failed to export stock report: ' + error.message);
+            }
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            loadReportData();
+            populateItemFilter();
+            updateTotalRecords(reportData.length);
+            
+            // Set default date range (last 30 days)
+            const today = new Date();
+            const thirtyDaysAgo = new Date(today.getTime() - (30 * 24 * 60 * 60 * 1000));
+            
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            document.getElementById('startDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>

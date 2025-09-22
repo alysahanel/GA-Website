@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GA System - Item Stock</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            min-height: 100vh;
+            background-color: #2c3e50;
+        }
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            border-bottom: 1px solid #34495e;
+        }
+        .sidebar .nav-link:hover {
+            background-color: #34495e;
+            color: #fff;
+        }
+        .sidebar .nav-link.active {
+            background-color: #3498db;
+            color: #fff;
+        }
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .low-stock { background-color: #fff3cd; }
+        .out-of-stock { background-color: #f8d7da; }
+        .filter-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0">
+                <nav class="sidebar">
+                    <div class="p-3 text-center text-white">
+                        <h5>GA System</h5>
+                        <small id="userInfo"></small>
+                    </div>
+                    <ul class="nav flex-column" id="sidebarMenu">
+                        <!-- Menu akan diisi berdasarkan role -->
+                    </ul>
+                    <div class="p-3 mt-auto">
+                        <button class="btn btn-outline-light btn-sm w-100" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-10">
+                <div class="main-content p-4">
+                    <!-- Header -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2>Item Stock Management</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" onclick="openEditStockModal()">
+                                <i class="fas fa-plus"></i> Edit Stock
+                            </button>
+                            <button class="btn btn-info me-2" onclick="openStockReport()">
+                                <i class="fas fa-chart-bar"></i> Report
+                            </button>
+                            <button class="btn btn-success" onclick="exportToExcel()">
+                                <i class="fas fa-file-excel"></i> Export to Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search Section -->
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <label class="form-label">Search Item</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="searchItem" placeholder="Search item by name or ID...">
+                                    <button class="btn btn-primary" onclick="searchItems()">
+                                        <i class="fas fa-search"></i> Search
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Filter Stock</label>
+                                <select class="form-control" id="stockFilter" onchange="filterByStock()">
+                                    <option value="">All Stock</option>
+                                    <option value="low">Low Stock</option>
+                                    <option value="out">Out of Stock</option>
+                                    <option value="available">Available</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-boxes"></i> Items Stock List</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>Item ID</th>
+                                            <th>Item Name</th>
+                                            <th>Detail</th>
+                                            <th>Stock</th>
+                                            <th>Unit</th>
+                                            <th>Min Stock</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stockTableBody">
+                                        <!-- Data akan diisi dari API -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Edit Stock -->
+    <div class="modal fade" id="editStockModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Stock - Stock In</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editStockForm">
+                        <div class="mb-3">
+                            <label class="form-label">Input Date</label>
+                            <input type="date" class="form-control" id="inputDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Item</label>
+                            <select class="form-control" id="itemSelect" onchange="onItemSelect()">
+                                <option value="">Select Item...</option>
+                                <option value="others">Others (Manual Input)</option>
+                            </select>
+                        </div>
+                        <div id="manualItemFields" style="display: none;">
+                            <div class="mb-3">
+                                <label class="form-label">Item Name</label>
+                                <input type="text" class="form-control" id="manualItemName">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Item Detail</label>
+                                <textarea class="form-control" id="manualItemDetail" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stock In</label>
+                            <input type="number" class="form-control" id="stockIn" min="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Unit</label>
+                            <input type="text" class="form-control" id="stockUnit" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveStockEdit()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal untuk Stock Report -->
+    <div class="modal fade" id="stockReportModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Stock Process Report</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control" id="reportStartDate">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="reportEndDate">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button class="btn btn-primary me-2" onclick="getStockReport()">
+                                    <i class="fas fa-search"></i> Get Report
+                                </button>
+                                <button class="btn btn-success" onclick="exportReportToExcel()">
+                                    <i class="fas fa-file-excel"></i> Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Item ID</th>
+                                    <th>Item Name</th>
+                                    <th>Detail</th>
+                                    <th>Qty</th>
+                                    <th>Unit</th>
+                                    <th>Process</th>
+                                    <th>Process Date</th>
+                                    <th>Department</th>
+                                    <th>PIC</th>
+                                    <th>Req Dept</th>
+                                    <th>Receiver</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <tr>
+                                    <td colspan="12" class="text-center text-muted">
+                                        Select date and click "Get Report" to view data
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Check authentication
+        const token = localStorage.getItem('token');
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+        if (!token || !user.id) {
+            window.location.href = '/login';
+        }
+
+        // Check if user has access to stock page
+        if (user.role === 'user') {
+            alert('You do not have access to this page');
+            window.location.href = '/dashboard';
+        }
+
+        document.getElementById('userInfo').textContent = `${user.full_name} (${user.role.toUpperCase()})`;
+
+        let itemsData = [];
+
+        // Initialize page
+        function initializePage() {
+            setupSidebar();
+            loadItems();
+            loadItemsForDropdown();
+            
+            // Set default date
+            document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        // Setup sidebar
+        function setupSidebar() {
+            const sidebarMenu = document.getElementById('sidebarMenu');
+            let menuItems = [];
+
+            if (user.role === 'admin') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard' },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests' },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock', active: true },
+                    { icon: 'fas fa-calendar', text: 'Calendar', href: '/calendar' },
+                    { icon: 'fas fa-users', text: 'Account Management', href: '/accounts' }
+                ];
+            } else if (user.role === 'cs') {
+                menuItems = [
+                    { icon: 'fas fa-home', text: 'Dashboard', href: '/dashboard' },
+                    { icon: 'fas fa-clipboard-list', text: 'Requests', href: '/requests' },
+                    { icon: 'fas fa-boxes', text: 'Item Stock', href: '/stock', active: true }
+                ];
+            }
+
+            sidebarMenu.innerHTML = menuItems.map(item => `
+                <li class="nav-item">
+                    <a class="nav-link ${item.active ? 'active' : ''}" href="${item.href}">
+                        <i class="${item.icon}"></i> ${item.text}
+                    </a>
+                </li>
+            `).join('');
+        }
+
+        // Load items
+        // Mock items data - same as dashboard
+        const mockItems = [
+            { id: 1, item_name: 'Kertas HVS A4 75 gr', detail: 'Kertas putih standar', stock: 250, unit: 'rim', min_stock: 50 },
+            { id: 2, item_name: 'Baterai Alkaline A3', detail: 'Baterai alkaline ukuran A3', stock: 48, unit: 'pcs', min_stock: 20 },
+            { id: 3, item_name: 'PP Pocket Bambi', detail: 'Plastik pocket transparan', stock: 120, unit: 'pcs', min_stock: 30 },
+            { id: 4, item_name: 'Kertas HVS A3', detail: 'Kertas putih ukuran A3', stock: 85, unit: 'rim', min_stock: 25 },
+            { id: 5, item_name: 'Tatakan Mouse', detail: 'Mouse pad standar', stock: 35, unit: 'pcs', min_stock: 10 },
+            { id: 6, item_name: 'Container Box', detail: 'Kotak penyimpanan plastik', stock: 28, unit: 'pcs', min_stock: 15 },
+            { id: 7, item_name: 'Lakban Bening Besar', detail: 'Lakban transparan ukuran besar', stock: 45, unit: 'roll', min_stock: 20 },
+            { id: 8, item_name: 'Keyboard Wireless Logitech', detail: 'Keyboard bluetooth Logitech', stock: 12, unit: 'pcs', min_stock: 5 },
+            { id: 9, item_name: 'Mouse Wireless Logitech M240', detail: 'Mouse bluetooth Logitech M240', stock: 18, unit: 'pcs', min_stock: 8 },
+            { id: 10, item_name: 'Post It Plastic', detail: 'Sticky notes plastik', stock: 95, unit: 'pack', min_stock: 25 },
+            { id: 11, item_name: 'Tinta Isi Ulang Trodat 7081 Blue', detail: 'Tinta biru untuk stempel', stock: 24, unit: 'botol', min_stock: 10 },
+            { id: 12, item_name: 'Paper Clips No.2', detail: 'Klip kertas ukuran 2', stock: 180, unit: 'box', min_stock: 50 },
+            { id: 13, item_name: 'Binder Clip No.105', detail: 'Penjepit kertas binder', stock: 75, unit: 'box', min_stock: 25 },
+            { id: 14, item_name: 'Tinta Stample Permanent Nobu Ink Biru', detail: 'Tinta stempel permanen biru', stock: 32, unit: 'botol', min_stock: 15 },
+            { id: 15, item_name: 'Spidol Merah', detail: 'Spidol warna merah', stock: 68, unit: 'pcs', min_stock: 20 },
+            { id: 16, item_name: 'Kenko Pulpen Retrocable Gel Pen', detail: 'Pulpen gel retractable', stock: 145, unit: 'pcs', min_stock: 40 },
+            { id: 17, item_name: 'Pencabut Stapler', detail: 'Alat pencabut staples', stock: 22, unit: 'pcs', min_stock: 10 },
+            { id: 18, item_name: 'Tempat Pensil Clip Meja', detail: 'Tempat pensil dengan klip meja', stock: 38, unit: 'pcs', min_stock: 15 },
+            { id: 19, item_name: 'Cable HDMI 1,5 M Vention', detail: 'Kabel HDMI 1.5 meter Vention', stock: 15, unit: 'pcs', min_stock: 8 },
+            { id: 20, item_name: 'Clear Holder', detail: 'Map plastik transparan', stock: 200, unit: 'pcs', min_stock: 60 },
+            { id: 21, item_name: 'Kop Surat', detail: 'Kertas berkop surat perusahaan', stock: 500, unit: 'lembar', min_stock: 100 },
+            { id: 22, item_name: 'Glue Stick Kenko 25 gr', detail: 'Lem batang Kenko 25 gram', stock: 42, unit: 'pcs', min_stock: 15 },
+            { id: 23, item_name: 'Double Tape Foam 3mm - 18mm', detail: 'Double tape foam tebal', stock: 28, unit: 'roll', min_stock: 12 },
+            { id: 24, item_name: 'Papan Ujian Model Kayu', detail: 'Papan ujian/jalan kayu', stock: 8, unit: 'pcs', min_stock: 3 },
+            { id: 25, item_name: 'Kalung Name Tag', detail: 'Tali kalung untuk name tag', stock: 65, unit: 'pcs', min_stock: 20 },
+            { id: 26, item_name: 'Kertas Concorde A4 90 gr', detail: 'Kertas premium A4 90 gram', stock: 120, unit: 'rim', min_stock: 30 },
+            { id: 27, item_name: 'Bambi A4', detail: 'Map bambi ukuran A4', stock: 85, unit: 'pcs', min_stock: 25 },
+            { id: 28, item_name: 'Bambi F4', detail: 'Map bambi ukuran F4', stock: 72, unit: 'pcs', min_stock: 20 },
+            { id: 29, item_name: 'Roll Kabel Gulung', detail: 'Gulungan kabel listrik', stock: 18, unit: 'pcs', min_stock: 8 },
+            { id: 30, item_name: 'Acco Paper Fastener JENIA Putih', detail: 'Pengikat kertas plastik putih', stock: 95, unit: 'box', min_stock: 30 },
+            { id: 31, item_name: 'Joyko Stamp All Color', detail: 'Tinta stempel warna-warni', stock: 35, unit: 'set', min_stock: 12 },
+            { id: 32, item_name: 'Staples Tembak Banner', detail: 'Staples untuk tembak banner', stock: 48, unit: 'box', min_stock: 20 },
+            { id: 33, item_name: 'Map Coklat A4', detail: 'Map warna coklat ukuran A4', stock: 125, unit: 'pcs', min_stock: 35 },
+            { id: 34, item_name: 'Card Case A4', detail: 'Tempat kartu ukuran A4', stock: 32, unit: 'pcs', min_stock: 12 },
+            { id: 35, item_name: 'Punch Blade Heavy Duty HDP 260 N', detail: 'Mata pisau punch 2 lubang', stock: 8, unit: 'pcs', min_stock: 3 },
+            { id: 36, item_name: 'Isi Staples Tembak 13/4-6-8 Joyko', detail: 'Isi staples tembak Joyko', stock: 85, unit: 'box', min_stock: 25 },
+            { id: 37, item_name: 'Pixma Canon 790 C', detail: 'Cartridge Canon Pixma 790 Cyan', stock: 12, unit: 'pcs', min_stock: 5 },
+            { id: 38, item_name: 'Papan Jalan', detail: 'Papan penunjuk jalan', stock: 6, unit: 'pcs', min_stock: 2 },
+            { id: 39, item_name: 'Lakban Anti Slip Tonata 5cm x 5m', detail: 'Lakban anti slip 5cm x 5 meter', stock: 25, unit: 'roll', min_stock: 10 },
+            { id: 40, item_name: 'Lakban Vynil Lantai Kuning Hitam 33m', detail: 'Lakban vynil kuning hitam 33 meter', stock: 15, unit: 'roll', min_stock: 8 },
+            { id: 41, item_name: 'Police Line Safety', detail: 'Garis polisi untuk keamanan', stock: 22, unit: 'roll', min_stock: 10 },
+            { id: 42, item_name: 'Type C to RJ45 Adapter', detail: 'Adapter USB-C ke RJ45', stock: 18, unit: 'pcs', min_stock: 8 },
+            { id: 43, item_name: 'Paket Alat Lem Tembak Glue Gun Joyko 60W', detail: 'Glue gun 60 watt lengkap', stock: 8, unit: 'set', min_stock: 3 },
+            { id: 44, item_name: 'Joyko Tape Cutter TD-3', detail: 'Pemotong lakban Joyko TD-3', stock: 15, unit: 'pcs', min_stock: 6 }
+        ];
+
+        async function loadItems() {
+            try {
+                // Use mock data instead of API call
+                itemsData = mockItems;
+                renderItemsTable(itemsData);
+            } catch (error) {
+                console.error('Error loading items:', error);
+                document.getElementById('stockTableBody').innerHTML = `
+                    <tr><td colspan="8" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load items data
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Load items for dropdown
+        async function loadItemsForDropdown() {
+            try {
+                // Use mock data instead of API call
+                const itemSelect = document.getElementById('itemSelect');
+                
+                // Keep existing options and add items
+                const existingOptions = itemSelect.innerHTML;
+                itemSelect.innerHTML = existingOptions + mockItems.map(item => 
+                    `<option value="${item.id}" data-name="${item.item_name}" data-unit="${item.unit}">
+                        ${item.item_name} (${item.detail})
+                    </option>`
+                ).join('');
+            } catch (error) {
+                console.error('Error loading items for dropdown:', error);
+            }
+        }
+
+        // Render items table
+        function renderItemsTable(items) {
+            const tbody = document.getElementById('stockTableBody');
+            
+            if (!items.length) {
+                tbody.innerHTML = `
+                    <tr><td colspan="8" class="text-center text-muted">
+                        <i class="fas fa-inbox"></i> No items data
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = items.map(item => {
+                let rowClass = '';
+                let status = 'Normal';
+                
+                if (item.stock === 0) {
+                    rowClass = 'out-of-stock';
+                    status = 'Out of Stock';
+                } else if (item.stock <= (item.min_stock || 10)) {
+                    rowClass = 'low-stock';
+                    status = 'Low Stock';
+                }
+
+                return `
+                    <tr class="${rowClass}">
+                        <td>${item.id}</td>
+                        <td>${item.item_name}</td>
+                        <td>${item.detail}</td>
+                        <td>${item.stock}</td>
+                        <td>${item.unit}</td>
+                        <td>${item.min_stock || 10}</td>
+                        <td>${status}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="editItemStock(${item.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Search items
+        function searchItems() {
+            const searchTerm = document.getElementById('searchItem').value.toLowerCase();
+            
+            if (!searchTerm) {
+                renderItemsTable(itemsData);
+                return;
+            }
+
+            const filteredItems = itemsData.filter(item => 
+                item.item_name.toLowerCase().includes(searchTerm) ||
+                item.detail.toLowerCase().includes(searchTerm) ||
+                item.id.toString().includes(searchTerm)
+            );
+
+            renderItemsTable(filteredItems);
+        }
+
+        // Filter by stock
+        function filterByStock() {
+            const filter = document.getElementById('stockFilter').value;
+            let filteredItems = itemsData;
+
+            switch(filter) {
+                case 'low':
+                    filteredItems = itemsData.filter(item => item.stock > 0 && item.stock <= (item.min_stock || 10));
+                    break;
+                case 'out':
+                    filteredItems = itemsData.filter(item => item.stock === 0);
+                    break;
+                case 'available':
+                    filteredItems = itemsData.filter(item => item.stock > (item.min_stock || 10));
+                    break;
+            }
+
+            renderItemsTable(filteredItems);
+        }
+
+        // Open edit stock modal
+        function openEditStockModal() {
+            const modal = new bootstrap.Modal(document.getElementById('editStockModal'));
+            document.getElementById('editStockForm').reset();
+            document.getElementById('inputDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('manualItemFields').style.display = 'none';
+            modal.show();
+        }
+
+        // Edit specific item stock
+        function editItemStock(itemId) {
+            const item = itemsData.find(i => i.id === itemId);
+            if (!item) return;
+
+            openEditStockModal();
+            document.getElementById('itemSelect').value = itemId;
+            document.getElementById('stockUnit').value = item.unit;
+        }
+
+        // Handle item selection
+        function onItemSelect() {
+            const select = document.getElementById('itemSelect');
+            const selectedOption = select.options[select.selectedIndex];
+            const manualFields = document.getElementById('manualItemFields');
+
+            if (select.value === 'others') {
+                manualFields.style.display = 'block';
+                document.getElementById('stockUnit').value = '';
+            } else if (select.value) {
+                manualFields.style.display = 'none';
+                document.getElementById('stockUnit').value = selectedOption.dataset.unit || '';
+            } else {
+                manualFields.style.display = 'none';
+                document.getElementById('stockUnit').value = '';
+            }
+        }
+
+        // Save stock edit
+        async function saveStockEdit() {
+            const itemSelect = document.getElementById('itemSelect');
+            const stockIn = document.getElementById('stockIn').value;
+            const inputDate = document.getElementById('inputDate').value;
+            const unit = document.getElementById('stockUnit').value;
+
+            if (!stockIn || !inputDate || !unit) {
+                alert('All fields must be filled');
+                return;
+            }
+
+            let requestData = {
+                date: inputDate,
+                qty: parseInt(stockIn),
+                unit: unit
+            };
+
+            if (itemSelect.value === 'others') {
+                // Create new item
+                const itemName = document.getElementById('manualItemName').value;
+                const itemDetail = document.getElementById('manualItemDetail').value;
+                
+                if (!itemName || !itemDetail) {
+                    alert('Item name and detail must be filled for new item');
+                    return;
+                }
+
+                // Add new item to mock data
+                const newId = Math.max(...mockItems.map(item => item.id)) + 1;
+                const newItem = {
+                    id: newId,
+                    item_name: itemName,
+                    detail: itemDetail,
+                    stock: parseInt(stockIn),
+                    unit: unit,
+                    min_stock: 10,
+                    status: parseInt(stockIn) > 10 ? 'Available' : 'Low Stock'
+                };
+                mockItems.push(newItem);
+            } else if (itemSelect.value) {
+                // Update existing item stock
+                const itemId = parseInt(itemSelect.value);
+                const item = mockItems.find(item => item.id === itemId);
+                if (item) {
+                    item.stock += parseInt(stockIn);
+                    item.status = item.stock > item.min_stock ? 'Available' : 'Low Stock';
+                }
+            } else {
+                alert('Select item or choose "Others" for new item');
+                return;
+            }
+
+            // Simulate successful operation
+            const modal = bootstrap.Modal.getInstance(document.getElementById('editStockModal'));
+            modal.hide();
+            loadItems();
+            loadItemsForDropdown();
+            alert('Stock added successfully');
+        }
+
+        // Open stock report
+        function openStockReport() {
+            const modal = new bootstrap.Modal(document.getElementById('stockReportModal'));
+            
+            // Set default dates (last 30 days)
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(startDate.getDate() - 30);
+            
+            document.getElementById('reportEndDate').value = endDate.toISOString().split('T')[0];
+            document.getElementById('reportStartDate').value = startDate.toISOString().split('T')[0];
+            
+            modal.show();
+        }
+
+        // Get stock report
+        async function getStockReport() {
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+
+            if (!startDate || !endDate) {
+                alert('Select start and end date');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/stock/report?startDate=${startDate}&endDate=${endDate}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) throw new Error('Failed to get report');
+
+                const data = await response.json();
+                renderStockReport(data.data);
+            } catch (error) {
+                console.error('Error getting stock report:', error);
+                document.getElementById('reportTableBody').innerHTML = `
+                    <tr><td colspan="12" class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load report
+                    </td></tr>
+                `;
+            }
+        }
+
+        // Render stock report
+        function renderStockReport(transactions) {
+            const tbody = document.getElementById('reportTableBody');
+            
+            if (!transactions.length) {
+                tbody.innerHTML = `
+                    <tr><td colspan="12" class="text-center text-muted">
+                        <i class="fas fa-inbox"></i> No transaction data
+                    </td></tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = transactions.map(trans => `
+                <tr>
+                    <td>${trans.transaction_id || trans.id}</td>
+                    <td>${trans.item_id}</td>
+                    <td>${trans.item_name}</td>
+                    <td>${trans.detail}</td>
+                    <td>${trans.qty}</td>
+                    <td>${trans.unit}</td>
+                    <td>${trans.process}</td>
+                    <td>${new Date(trans.process_date).toLocaleDateString('id-ID')}</td>
+                    <td>${trans.department || '-'}</td>
+                    <td>${trans.pic || '-'}</td>
+                    <td>${trans.req_department || '-'}</td>
+                    <td>${trans.receiver || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                return;
+            }
+
+            // Create a temporary link to download the file
+            const link = document.createElement('a');
+            link.href = '/api/export/stock';
+            link.style.display = 'none';
+            
+            // Add authorization header by creating a form and submitting it
+            const form = document.createElement('form');
+            form.method = 'GET';
+            form.action = '/api/export/stock';
+            form.style.display = 'none';
+            
+            // Add token as a hidden input (alternative approach)
+            fetch('/api/export/stock', {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `stock_data_${new Date().toISOString().split('T')[0]}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('Export error:', error);
+                alert('Failed to export data');
+            });
+        }
+
+        // Export report to Excel
+        function exportReportToExcel() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('Please login first');
+                return;
+            }
+
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+            
+            let url = '/api/export/stock-report';
+            if (startDate && endDate) {
+                url += `?startDate=${startDate}&endDate=${endDate}`;
+            }
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+                return response.blob();
+            })
+            .then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dateRange = startDate && endDate ? `_${startDate}_to_${endDate}` : '';
+                a.href = url;
+                a.download = `stock_report${dateRange}_${new Date().toISOString().split('T')[0]}.xlsx`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+            })
+            .catch(error => {
+                console.error('Export error:', error);
+                alert('Failed to export report');
+            });
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+
+        // Initialize page on load
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
